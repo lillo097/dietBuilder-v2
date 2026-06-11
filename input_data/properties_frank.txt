@@ -1,0 +1,22 @@
+[User]
+name = frank
+
+[Paths]
+file_path_DB = //Users//liviobasile//Downloads//dietBuilder-main//input_data//food_DB.xlsx
+file_path = //Users//liviobasile//Downloads//dietBuilder-main//output_data//diet_plan_
+
+[General]
+DB = food_DB
+day = Mercoledi
+save_xlsx = False
+
+[Parameters]
+P_min = 170
+P_max = 200
+F_min = 0
+F_max = 54
+C_min = 0
+C_max = 1000
+cal_min = 2000
+cal_max = 2000
+

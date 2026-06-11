@@ -1,0 +1,22 @@
+[User]
+name = mamma
+
+[Paths]
+file_path_DB = //Users//liviobasile//Downloads//dietBuilder-main//input_data//food_DB.xlsx
+file_path = //Users//liviobasile//Downloads//dietBuilder-main//output_data//diet_plan_
+
+[General]
+DB = food_DB
+day = Giovedi
+save_xlsx = False
+
+[Parameters]
+P_min = 130
+P_max = 130
+F_min = 0
+F_max = 35
+C_min = 0
+C_max = 1000
+cal_min = 1500
+cal_max = 1500
+

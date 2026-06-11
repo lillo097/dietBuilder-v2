@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Diet Optimization Intelligence</title>
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700,900&f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <style>
+    :root,
+    [data-theme="light"] {
+      --bg: #f5f7fb;
+      --bg-elev: #ffffff;
+      --bg-soft: #eef2f8;
+      --bg-panel: rgba(255,255,255,0.80);
+      --line: rgba(15,23,42,0.08);
+      --line-strong: rgba(15,23,42,0.16);
+      --text: #0f172a;
+      --text-muted: #617086;
+      --text-faint: #94a3b8;
+      --text-inverse: #ffffff;
+      --accent: #0f766e;
+      --accent-2: #2563eb;
+      --good: #16a34a;
+      --warn: #d97706;
+      --danger: #dc2626;
+      --violet: #7c3aed;
+      --shadow-sm: 0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04);
+      --shadow-md: 0 10px 28px rgba(15,23,42,0.08), 0 4px 12px rgba(15,23,42,0.04);
+      --shadow-lg: 0 28px 64px rgba(15,23,42,0.12), 0 10px 22px rgba(15,23,42,0.06);
+      --radius-sm: 14px;
+      --radius-md: 20px;
+      --radius-lg: 28px;
+      --radius-pill: 999px;
+      --font-body: 'Satoshi', 'Inter', sans-serif;
+      --font-display: 'General Sans', 'Satoshi', sans-serif;
+      --sidebar-w: 92px;
+      --header-h: 84px;
+      --gap: 20px;
+    }
+    [data-theme="dark"] {
+      --bg: #09101f;
+      --bg-elev: #11192c;
+      --bg-soft: #0c1426;
+      --bg-panel: rgba(17,25,44,0.72);
+      --line: rgba(148,163,184,0.11);
+      --line-strong: rgba(148,163,184,0.22);
+      --text: #edf3ff;
+      --text-muted: #99a8be;
+      --text-faint: #6f7c91;
+      --text-inverse: #07101e;
+      --accent: #52d3ca;
+      --accent-2: #61a5fb;
+      --good: #34d399;
+      --warn: #f59e0b;
+      --danger: #f87171;
+      --violet: #a78bfa;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.16), 0 8px 22px rgba(0,0,0,0.12);
+      --shadow-md: 0 18px 44px rgba(0,0,0,0.22), 0 8px 18px rgba(0,0,0,0.14);
+      --shadow-lg: 0 30px 70px rgba(0,0,0,0.30), 0 12px 26px rgba(0,0,0,0.18);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: var(--font-body);
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(82,211,202,0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(97,165,251,0.08), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 92%, #000 8%) 100%);
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+    button, input, select { font: inherit; }
+    .app-shell { height: 100dvh; display: grid; grid-template-columns: var(--sidebar-w) 1fr; grid-template-rows: var(--header-h) 1fr; }
+    .sidebar {
+      grid-row: 1 / -1; background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0));
+      border-right: 1px solid var(--line); backdrop-filter: blur(18px); display: flex; flex-direction: column;
+      align-items: center; gap: 16px; padding: 18px 14px; overflow-y: auto;
+    }
+    .brand-mark,.side-icon {
+      width: 48px; height: 48px; border-radius: 16px; display: grid; place-items: center; border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg-elev) 90%, transparent); color: var(--text-muted); transition: .18s ease;
+      cursor: pointer; box-shadow: var(--shadow-sm);
+    }
+    .brand-mark { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #06101c; border: none; box-shadow: var(--shadow-md); margin-bottom: 8px; }
+    .brand-mark svg { width: 24px; height: 24px; }
+    .side-icon:hover,.side-icon.active { transform: translateY(-2px); color: var(--text); border-color: color-mix(in srgb, var(--accent) 38%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, var(--bg-elev)); }
+    .topbar {
+      grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 26px;
+      border-bottom: 1px solid var(--line); background: var(--bg-panel); backdrop-filter: blur(18px);
+    }
+    .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--text-faint); font-weight: 800; margin-bottom: 6px; }
+    .page-title { margin: 0; font-family: var(--font-display); font-size: 30px; line-height: 1.02; letter-spacing: -.04em; }
+    .page-subtitle { margin-top: 6px; color: var(--text-muted); font-size: 14px; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+    .soft-pill,.status-pill {
+      min-height: 42px; padding: 0 14px; border-radius: var(--radius-pill); border: 1px solid var(--line);
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent); display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-muted); font-size: 13px; font-weight: 700; white-space: nowrap;
+    }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 6px color-mix(in srgb, var(--good) 12%, transparent); }
+    .theme-toggle {
+      width: 42px; height: 42px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+      color: var(--text); cursor: pointer; transition: .18s ease;
+    }
+    .theme-toggle:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .main { grid-column: 2; overflow-y: auto; padding: 26px; overscroll-behavior: contain; }
+    .dashboard-grid,.tab-grid,.form-grid,.summary-grid,.engine-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+    .glass-card,.panel-card { background: var(--bg-panel); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); backdrop-filter: blur(16px); }
+    .panel-card { background: color-mix(in srgb, var(--bg-elev) 94%, transparent); }
+    .hero-card,.workspace-card,.table-card,.engine-card,.excel-card,.control-card,.kpi-card,.macro-card { overflow: hidden; position: relative; }
+    .hero-card { grid-column: span 12; padding: 24px; }
+    .hero-card::before,.workspace-card::before {
+      content: ""; position: absolute; width: 420px; height: 420px; border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 20%, transparent), transparent 64%); pointer-events: none; opacity: .9;
+    }
+    .hero-card::before { top: -180px; right: -120px; }
+    .workspace-card::before { top: -240px; left: -140px; }
+    .hero-row { position: relative; z-index: 1; display: grid; grid-template-columns: 1.2fr .8fr; gap: 20px; align-items: stretch; }
+    .hero-title { margin: 0; font-family: var(--font-display); font-size: 40px; line-height: .96; letter-spacing: -.05em; max-width: 12ch; }
+    .hero-copy { margin-top: 12px; color: var(--text-muted); max-width: 70ch; font-size: 15px; }
+    .hero-meta,.hero-right { display: grid; gap: 12px; }
+    .hero-meta { grid-template-columns: repeat(3, minmax(0,1fr)); margin-top: 18px; }
+    .hero-right { grid-template-columns: repeat(2, minmax(0,1fr)); align-content: start; }
+    .mini-stat,.metric-box { padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-elev) 86%, transparent); }
+    .mini-stat-label,.metric-label,.section-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); font-weight: 800; }
+    .mini-stat-value,.metric-value { margin-top: 6px; font-size: 22px; line-height: 1; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums lining-nums; }
+    .muted { color: var(--text-muted); font-size: 13px; }
+    .section-title,.card-title { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
+    .card-subtitle { margin-top: 6px; color: var(--text-muted); font-size: 13px; }
+    .kpi-card { grid-column: span 3; padding: 18px; min-height: 168px; }
+    .kpi-card::after,.macro-card::after,.engine-card::after {
+      content: ""; position: absolute; right: -34px; top: -34px; width: 120px; height: 120px; border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 16%, transparent), transparent 66%); pointer-events: none; opacity: .8;
+    }
+    .kpi-top,.card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; position: relative; z-index: 1; }
+    .kpi-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-soft) 80%, transparent); }
+    .kpi-label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); font-weight: 800; }
+    .kpi-value { position: relative; z-index: 1; margin-top: 18px; font-size: 38px; line-height: 1; font-weight: 900; letter-spacing: -.04em; font-variant-numeric: tabular-nums lining-nums; }
+    .kpi-sub { position: relative; z-index: 1; margin-top: 10px; color: var(--text-muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .delta,.chip,.badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 800; border: 1px solid transparent; }
+    .delta.flat,.chip { color: var(--text-muted); background: color-mix(in srgb, var(--bg-soft) 78%, transparent); border-color: var(--line); }
+    .delta.good,.badge.good { color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); border-color: color-mix(in srgb, var(--good) 24%, transparent); }
+    .delta.warn,.badge.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, transparent); border-color: color-mix(in srgb, var(--warn) 24%, transparent); }
+    .delta.bad,.badge.bad { color: var(--danger); background: color-mix(in srgb, var(--danger) 15%, transparent); border-color: color-mix(in srgb, var(--danger) 24%, transparent); }
+    .control-card { grid-column: span 4; padding: 20px; }
+    .workspace-card { grid-column: span 8; padding: 20px; }
+    .form-grid .field { grid-column: span 6; }
+    .field { display: flex; flex-direction: column; gap: 8px; }
+    .field label { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--text-faint); font-weight: 800; }
+    .field input,.field select {
+      width: 100%; min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-soft) 78%, transparent);
+      color: var(--text); padding: 0 14px; outline: none;
+    }
+    .field input[type="file"] { display: none; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 6px; }
+    .upload-card { position: relative; min-height: 188px; border-radius: 24px; border: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--bg-elev) 86%, transparent), color-mix(in srgb, var(--bg-soft) 78%, transparent)); overflow: hidden; cursor: pointer; transition: .22s ease; }
+    .upload-card::before { content: ""; position: absolute; inset: auto -20% -40% auto; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%); opacity: .85; }
+    .upload-card:hover,.upload-card.dragover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); box-shadow: var(--shadow-md); }
+    .upload-card.dragover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, var(--bg-elev)), color-mix(in srgb, var(--accent-2) 8%, var(--bg-soft))); }
+    .upload-card input { display: none; }
+    .upload-card-body { position: relative; z-index: 1; height: 100%; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .upload-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .upload-icon { width: 46px; height: 46px; border-radius: 16px; display: grid; place-items: center; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-soft) 74%, transparent); color: var(--text); }
+    .upload-title { font-size: 15px; font-weight: 800; letter-spacing: -.02em; }
+    .upload-copy { margin-top: 6px; color: var(--text-muted); font-size: 13px; line-height: 1.45; }
+    .upload-meta { display: flex; flex-wrap: wrap; gap: 8px; }
+    .upload-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-elev) 84%, transparent); color: var(--text-muted); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+    .upload-file-name { font-size: 13px; color: var(--text); font-weight: 700; word-break: break-all; }
+    .upload-hint { color: var(--text-faint); font-size: 12px; }
+    .meal-status-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1px solid transparent; }
+    .meal-status-badge.ok { color: var(--good); background: color-mix(in srgb, var(--good) 15%, transparent); border-color: color-mix(in srgb, var(--good) 24%, transparent); }
+    .meal-status-badge.bad { color: var(--danger); background: color-mix(in srgb, var(--danger) 15%, transparent); border-color: color-mix(in srgb, var(--danger) 24%, transparent); }
+    .field input:focus,.field select:focus,.table-search input:focus { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+    .button-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .action-btn { min-height: 46px; padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); cursor: pointer; font-weight: 800; transition: .18s ease; }
+    .action-btn.primary { color: #07101e; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: var(--shadow-md); }
+    .action-btn.secondary { color: var(--text); background: color-mix(in srgb, var(--bg-soft) 76%, transparent); }
+    .action-btn:hover { transform: translateY(-2px); }
+    .premium-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .premium-tab {
+      min-height: 42px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-soft) 72%, transparent);
+      color: var(--text-muted); font-weight: 800; cursor: pointer;
+    }
+    .premium-tab.active { color: var(--text); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 14%, var(--bg-soft)); }
+    .tab-pane { display: none; margin-top: 18px; }
+    .tab-pane.active { display: block; }
+    .summary-card,.macro-card,.engine-card,.excel-card,.table-card { padding: 18px; }
+    .summary-card { grid-column: span 12; }
+    .macro-card { grid-column: span 3; }
+    .engine-card.large { grid-column: span 8; }
+    .engine-card.small { grid-column: span 4; }
+    .excel-card { grid-column: span 6; }
+    .range-list,.status-list { display: grid; gap: 10px; margin-top: 14px; }
+    .range-item,.status-item {
+      display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 16px;
+      border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-soft) 70%, transparent); font-size: 14px;
+    }
+    .status-key { color: var(--text-muted); }
+    .mono { font-variant-numeric: tabular-nums lining-nums; }
+    .table-card { grid-column: span 12; }
+    .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+    .table-search { min-width: min(360px, 100%); position: relative; }
+    .table-search i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-faint); }
+    .table-search input {
+      width: 100%; min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-soft) 78%, transparent);
+      color: var(--text); padding: 0 14px 0 42px; outline: none;
+    }
+    .table-shell { overflow-x: auto; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg-elev) 94%, transparent); }
+    table { width: 100%; min-width: 980px; border-collapse: collapse; }
+    thead th {
+      position: sticky; top: 0; z-index: 1; padding: 14px 16px; text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .08em;
+      color: var(--text-faint); background: color-mix(in srgb, var(--bg-soft) 84%, var(--bg-elev)); border-bottom: 1px solid var(--line);
+    }
+    tbody td { padding: 15px 16px; border-bottom: 1px solid var(--line); font-size: 14px; vertical-align: middle; }
+    tbody tr:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+    .meal-name { display: flex; flex-direction: column; gap: 4px; }
+    .meal-title { font-weight: 800; }
+    .meal-note { color: var(--text-muted); font-size: 12px; }
+    .excel-preview {
+      min-height: 220px; border-radius: 18px; border: 1px dashed var(--line-strong); background: color-mix(in srgb, var(--bg-soft) 54%, transparent);
+      padding: 16px; overflow: auto;
+    }
+    .empty-state,.loading-state {
+      min-height: 240px; display: grid; place-items: center; text-align: center; color: var(--text-muted); border: 1px dashed var(--line-strong);
+      border-radius: 18px; background: color-mix(in srgb, var(--bg-soft) 52%, transparent); padding: 20px;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 1280px) {
+      .control-card,.workspace-card,.kpi-card,.macro-card,.engine-card.large,.engine-card.small,.excel-card { grid-column: span 12; }
+      .hero-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 900px) {
+      body { overflow: auto; }
+      .app-shell { grid-template-columns: 1fr; grid-template-rows: auto auto 1fr; height: auto; min-height: 100dvh; }
+      .sidebar { grid-row: auto; grid-column: 1; flex-direction: row; justify-content: space-between; overflow-x: auto; overflow-y: hidden; }
+      .topbar,.main { grid-column: 1; }
+      .topbar { padding: 16px; }
+      .main { padding: 16px; }
+      .hero-meta,.hero-right,.form-grid,.summary-grid,.engine-grid,.tab-grid { gap: 14px; }
+      .hero-meta,.hero-right { grid-template-columns: 1fr; }
+      .form-grid .field { grid-column: span 12; }
+      .kpi-card,.macro-card,.engine-card.large,.engine-card.small,.excel-card,.control-card,.workspace-card { grid-column: span 12; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" aria-label="Navigazione dashboard">
+    <div class="brand-mark" title="Diet Intelligence">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 6L39 15V33L24 42L9 33V15L24 6Z" fill="currentColor" opacity="0.18"></path>
+        <path d="M24 12L33 17V28L24 33L15 28V17L24 12Z" stroke="currentColor" stroke-width="3"></path>
+        <path d="M24 17V28M18.5 20.5H29.5" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path>
+      </svg>
+    </div>
+    <button class="side-icon active" type="button" title="Overview"><i class="fa-solid fa-chart-pie"></i></button>
+    <button class="side-icon" type="button" title="Engine"><i class="fa-solid fa-brain"></i></button>
+    <button class="side-icon" type="button" title="Meal plan"><i class="fa-solid fa-utensils"></i></button>
+    <button class="side-icon" type="button" title="Constraints"><i class="fa-solid fa-sliders"></i></button>
+    <button class="side-icon" type="button" title="Workbook"><i class="fa-solid fa-file-excel"></i></button>
+  </aside>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">Diet Optimization Intelligence</div>
+      <h1 class="page-title">Professional nutrition planning console</h1>
+      <div class="page-subtitle">Separazione netta tra input, motore di ottimizzazione, piano alimentare operativo e output Excel.</div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill"><span class="status-dot"></span><span id="system-status">Sistema pronto</span></div>
+      <div class="soft-pill"><i class="fa-regular fa-clock"></i><span id="last-update">--:--:--</span></div>
+      <button class="theme-toggle" id="theme-toggle" aria-label="Cambia tema"><i class="fa-regular fa-moon"></i></button>
+    </div>
+  </header>
+  <main class="main">
+    <section class="dashboard-grid">
+      <article class="glass-card hero-card">
+        <div class="hero-row">
+          <div>
+            <div class="section-label">Command center</div>
+            <h2 class="hero-title">Build the diet. Read the model. Execute the meals.</h2>
+            <div class="hero-copy">Questa interfaccia è progettata come una vera intelligence console: il solver e i suoi vincoli vivono in una sezione dedicata, mentre il recap degli alimenti rimane un workspace operativo separato e più leggibile.</div>
+            <div class="hero-meta">
+              <div class="mini-stat"><div class="mini-stat-label">Profilo</div><div class="mini-stat-value" id="hero-name">—</div></div>
+              <div class="mini-stat"><div class="mini-stat-label">Giorno</div><div class="mini-stat-value" id="hero-day">—</div></div>
+              <div class="mini-stat"><div class="mini-stat-label">Target kcal</div><div class="mini-stat-value mono" id="hero-kcal">—</div></div>
+            </div>
+          </div>
+          <div class="hero-right">
+            <div class="mini-stat"><div class="mini-stat-label">Status</div><div class="mini-stat-value" id="hero-status">Idle</div></div>
+            <div class="mini-stat"><div class="mini-stat-label">Range protein</div><div class="mini-stat-value mono" id="hero-protein-range">—</div></div>
+            <div class="mini-stat"><div class="mini-stat-label">Range fats</div><div class="mini-stat-value mono" id="hero-fat-range">—</div></div>
+            <div class="mini-stat"><div class="mini-stat-label">Range carbs</div><div class="mini-stat-value mono" id="hero-carb-range">—</div></div>
+          </div>
+        </div>
+      </article>
+      <article class="panel-card control-card">
+        <div class="card-header">
+          <div><h3 class="card-title">Control rail</h3><div class="card-subtitle">Caricamento file e parametri in un pannello separato dal risultato.</div></div>
+          <span class="chip">Input</span>
+        </div>
+        <form id="diet-form">
+          <div class="form-grid">
+            <div class="field"><label for="name">Nome</label><input id="name" name="name" type="text" placeholder="Livio" /></div>
+            <div class="field"><label for="day">Giorno</label><select id="day" name="day"><option>Lunedi</option><option>Martedi</option><option>Mercoledi</option><option>Giovedi</option><option>Venerdi</option><option>Sabato</option><option>Domenica</option></select></div>
+            <div class="field" style="grid-column: span 12;">
+              <label>Dataset upload</label>
+              <div class="upload-grid">
+                <label class="upload-card" id="food-db-card" for="food_db">
+                  <input id="food_db" name="food_db" type="file" accept=".xlsx,.xls" required />
+                  <div class="upload-card-body">
+                    <div>
+                      <div class="upload-top">
+                        <div class="upload-icon"><i class="fa-solid fa-database"></i></div>
+                        <span class="upload-pill">food db</span>
+                      </div>
+                      <div class="upload-title">Food database</div>
+                      <div class="upload-copy">Trascina qui il database alimenti oppure clicca per selezionare il file Excel sorgente.</div>
+                    </div>
+                    <div>
+                      <div class="upload-file-name" id="food_db_name">Nessun file selezionato</div>
+                      <div class="upload-hint">Formati supportati: .xlsx, .xls</div>
+                    </div>
+                  </div>
+                </label>
+                <label class="upload-card" id="diet-calculator-card" for="diet_calculator">
+                  <input id="diet_calculator" name="diet_calculator" type="file" accept=".xlsx,.xls" required />
+                  <div class="upload-card-body">
+                    <div>
+                      <div class="upload-top">
+                        <div class="upload-icon"><i class="fa-solid fa-file-waveform"></i></div>
+                        <span class="upload-pill">calculator</span>
+                      </div>
+                      <div class="upload-title">Diet calculator</div>
+                      <div class="upload-copy">Carica il file di pianificazione e vincoli che il backend userà per il modello.</div>
+                    </div>
+                    <div>
+                      <div class="upload-file-name" id="diet_calculator_name">Nessun file selezionato</div>
+                      <div class="upload-hint">Drag & drop premium zone</div>
+                    </div>
+                  </div>
+                </label>
+              </div>
+            </div>
+            <div class="field"><label for="P_min">Proteine min</label><input id="P_min" name="P_min" type="number" value="200" /></div>
+            <div class="field"><label for="P_max">Proteine max</label><input id="P_max" name="P_max" type="number" value="230" /></div>
+            <div class="field"><label for="F_min">Grassi min</label><input id="F_min" name="F_min" type="number" value="0" /></div>
+            <div class="field"><label for="F_max">Grassi max</label><input id="F_max" name="F_max" type="number" value="54" /></div>
+            <div class="field"><label for="C_min">Carbo min</label><input id="C_min" name="C_min" type="number" value="0" /></div>
+            <div class="field"><label for="C_max">Carbo max</label><input id="C_max" name="C_max" type="number" value="1000" /></div>
+            <div class="field"><label for="cal_min">Kcal min</label><input id="cal_min" name="cal_min" type="number" value="2000" /></div>
+            <div class="field"><label for="cal_max">Kcal max</label><input id="cal_max" name="cal_max" type="number" value="2000" /></div>
+          </div>
+          <div class="button-row">
+            <button class="action-btn primary" type="submit"><i class="fa-solid fa-wand-magic-sparkles"></i> Genera piano</button>
+            <button class="action-btn secondary" type="button" id="download-btn"><i class="fa-solid fa-file-arrow-down"></i> Scarica Excel</button>
+          </div>
+        </form>
+      </article>
+      <article class="panel-card workspace-card">
+        <div class="card-header">
+          <div><h3 class="card-title">Advanced planning workspace</h3><div class="card-subtitle">Overview immediata, poi workspace diviso in engine, meal plan, constraints ed Excel output.</div></div>
+          <div class="chip">Results</div>
+        </div>
+        <section class="summary-grid" style="margin-top:18px;">
+          <article class="panel-card kpi-card"><div class="kpi-top"><div class="kpi-label">Proteine</div><div class="kpi-icon"><i class="fa-solid fa-dumbbell"></i></div></div><div class="kpi-value mono" id="kpi-proteins">0</div><div class="kpi-sub"><span class="delta flat">g totali</span><span id="kpi-protein-note">In attesa di dati</span></div></article>
+          <article class="panel-card kpi-card"><div class="kpi-top"><div class="kpi-label">Grassi</div><div class="kpi-icon"><i class="fa-solid fa-droplet"></i></div></div><div class="kpi-value mono" id="kpi-fats">0</div><div class="kpi-sub"><span class="delta flat">g totali</span><span id="kpi-fat-note">In attesa di dati</span></div></article>
+          <article class="panel-card kpi-card"><div class="kpi-top"><div class="kpi-label">Carboidrati</div><div class="kpi-icon"><i class="fa-solid fa-wheat-awn"></i></div></div><div class="kpi-value mono" id="kpi-carbs">0</div><div class="kpi-sub"><span class="delta flat">g totali</span><span id="kpi-carb-note">In attesa di dati</span></div></article>
+          <article class="panel-card kpi-card"><div class="kpi-top"><div class="kpi-label">Calorie</div><div class="kpi-icon"><i class="fa-solid fa-bolt"></i></div></div><div class="kpi-value mono" id="kpi-calories">0</div><div class="kpi-sub"><span class="delta flat">kcal</span><span id="kpi-calorie-note">In attesa di dati</span></div></article>
+        </section>
+        <div class="premium-tabs">
+          <button class="premium-tab active" data-tab="tab-overview">Overview</button>
+          <button class="premium-tab" data-tab="tab-engine">Optimization engine</button>
+          <button class="premium-tab" data-tab="tab-meals">Meal plan</button>
+          <button class="premium-tab" data-tab="tab-constraints">Constraints</button>
+          <button class="premium-tab" data-tab="tab-excel">Excel output</button>
+        </div>
+        <div class="tab-pane active" id="tab-overview"><div class="tab-grid"><article class="panel-card summary-card"><div class="card-header"><div><h4 class="card-title">Diet recap</h4><div class="card-subtitle">Sintesi del piano attivo con status globale, range target e stato export.</div></div><span class="badge good" id="overview-status-badge">Nessun problema</span></div><div class="range-list"><div class="range-item"><span class="status-key">Nome piano</span><strong id="overview-name">—</strong></div><div class="range-item"><span class="status-key">Giorno selezionato</span><strong id="overview-day">—</strong></div><div class="range-item"><span class="status-key">Messaggio</span><strong id="overview-message">In attesa di elaborazione</strong></div><div class="range-item"><span class="status-key">Excel generato</span><strong id="overview-excel">No</strong></div></div></article></div></div>
+        <div class="tab-pane" id="tab-engine"><div class="engine-grid"><article class="panel-card engine-card large"><div class="card-header"><div><h4 class="card-title">Model outcome</h4><div class="card-subtitle">Qui vive il motore: stato solver, esito del problema e aderenza ai target.</div></div><span class="badge" id="solver-badge">Idle</span></div><div class="status-list"><div class="status-item"><span class="status-key">Solver status</span><strong id="engine-status">—</strong></div><div class="status-item"><span class="status-key">Proteine vs range</span><strong class="mono" id="engine-protein">—</strong></div><div class="status-item"><span class="status-key">Grassi vs range</span><strong class="mono" id="engine-fat">—</strong></div><div class="status-item"><span class="status-key">Carboidrati vs range</span><strong class="mono" id="engine-carb">—</strong></div><div class="status-item"><span class="status-key">Calorie vs range</span><strong class="mono" id="engine-calorie">—</strong></div></div></article><article class="panel-card engine-card small"><div class="card-header"><div><h4 class="card-title">Constraint pulse</h4><div class="card-subtitle">Lettura rapida del rispetto vincoli.</div></div></div><div class="status-list"><div class="status-item"><span class="status-key">Vincoli rispettati</span><strong id="constraint-ok">0</strong></div><div class="status-item"><span class="status-key">Vincoli fuori range</span><strong id="constraint-bad">0</strong></div><div class="status-item"><span class="status-key">Righe violate</span><strong id="violated-count">0</strong></div></div></article><article class="panel-card macro-card"><div class="metric-label">Protein target</div><div class="metric-value mono" id="macro-protein">0%</div><div class="muted">Aderenza al range proteico</div></article><article class="panel-card macro-card"><div class="metric-label">Fat target</div><div class="metric-value mono" id="macro-fat">0%</div><div class="muted">Aderenza al range grassi</div></article><article class="panel-card macro-card"><div class="metric-label">Carb target</div><div class="metric-value mono" id="macro-carb">0%</div><div class="muted">Aderenza al range carboidrati</div></article><article class="panel-card macro-card"><div class="metric-label">Calorie target</div><div class="metric-value mono" id="macro-calorie">0%</div><div class="muted">Aderenza al range calorico</div></article></div></div>
+        <div class="tab-pane" id="tab-meals"><div class="tab-grid"><article class="panel-card table-card"><div class="table-tools"><div><h4 class="card-title">Operational meal plan</h4><div class="card-subtitle">Questa sezione è separata dal solver: qui guardi solo cosa mangiare.</div></div><div class="table-search"><i class="fa-solid fa-magnifying-glass"></i><input id="meal-search" type="text" placeholder="Filtra alimenti, note, valori..." /></div></div><div class="table-shell"><table><thead><tr id="meal-table-head"><th>Alimento</th><th>Quantità</th><th>Proteine</th><th>Grassi</th><th>Carboidrati</th><th>Calorie</th><th>Stato</th></tr></thead><tbody id="meal-table-body"><tr><td colspan="7"><div class="empty-state">Genera un piano per vedere il meal plan operativo.</div></td></tr></tbody></table></div></article></div></div>
+        <div class="tab-pane" id="tab-constraints"><div class="tab-grid"><article class="panel-card summary-card"><div class="card-header"><div><h4 class="card-title">Target ranges</h4><div class="card-subtitle">I vincoli vengono mostrati qui, staccati sia dai KPI sia dalla tabella alimenti.</div></div></div><div class="range-list" id="range-list"><div class="range-item"><span class="status-key">Proteine</span><strong>—</strong></div><div class="range-item"><span class="status-key">Grassi</span><strong>—</strong></div><div class="range-item"><span class="status-key">Carboidrati</span><strong>—</strong></div><div class="range-item"><span class="status-key">Calorie</span><strong>—</strong></div></div></article></div></div>
+        <div class="tab-pane" id="tab-excel"><div class="tab-grid"><article class="panel-card excel-card"><div class="card-header"><div><h4 class="card-title">Workbook delivery</h4><div class="card-subtitle">Download del file finale generato dal backend.</div></div><span class="chip" id="excel-chip">No file</span></div><div class="button-row"><button class="action-btn primary" type="button" id="download-btn-2"><i class="fa-solid fa-download"></i> Download Excel</button></div></article><article class="panel-card excel-card"><div class="card-header"><div><h4 class="card-title">Workbook preview</h4><div class="card-subtitle">Anteprima dei fogli ritornati dal backend.</div></div></div><div class="excel-preview" id="excel-preview">Nessuna preview disponibile.</div></article></div></div>
+      </article>
+    </section>
+  </main>
+</div>
+<script>
+const state = { response: null, filteredRows: [] };
+const form = document.getElementById('diet-form');
+const mealSearch = document.getElementById('meal-search');
+const downloadBtns = [document.getElementById('download-btn'), document.getElementById('download-btn-2')];
+const themeToggle = document.getElementById('theme-toggle');
+const foodDbInput = document.getElementById('food_db');
+const dietCalculatorInput = document.getElementById('diet_calculator');
+function setTime(){ document.getElementById('last-update').textContent = new Date().toLocaleTimeString('it-IT'); }
+setTime(); setInterval(setTime, 1000);
+function applyTheme(theme){ document.documentElement.setAttribute('data-theme', theme); themeToggle.innerHTML = theme === 'dark' ? '<i class="fa-regular fa-sun"></i>' : '<i class="fa-regular fa-moon"></i>'; }
+let currentTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+applyTheme(currentTheme);
+themeToggle.addEventListener('click', ()=>{ currentTheme = currentTheme === 'dark' ? 'light' : 'dark'; applyTheme(currentTheme); });
+document.querySelectorAll('.premium-tab').forEach(btn => { btn.addEventListener('click', ()=>{ document.querySelectorAll('.premium-tab').forEach(b=>b.classList.remove('active')); document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); document.getElementById(btn.dataset.tab).classList.add('active'); }); });
+function num(v){ const n = Number(v); return Number.isFinite(n) ? n : 0; }
+function format(v, digits=1){ return num(v).toLocaleString('it-IT', { minimumFractionDigits: digits, maximumFractionDigits: digits }); }
+function parseRange(rangeText){ if(!rangeText || typeof rangeText !== 'string') return null; const m = rangeText.match(/(-?\d+(?:\.\d+)?)\s*-\s*(-?\d+(?:\.\d+)?)/); if(!m) return null; return { min:Number(m[1]), max:Number(m[2]) }; }
+function compliance(value, rangeText){ const r = parseRange(rangeText); if(!r) return 0; if(value >= r.min && value <= r.max) return 100; const center = (r.min + r.max) / 2 || 1; const delta = Math.abs(value - center); return Math.max(0, 100 - (delta / center) * 100); }
+function setBadge(el, ok, warnText='Fuori range', okText='In range'){ el.className = 'badge ' + (ok ? 'good' : 'bad'); el.textContent = ok ? okText : warnText; }
+function updateHero(formData, data){ document.getElementById('hero-name').textContent = formData.get('name') || 'User'; document.getElementById('hero-day').textContent = formData.get('day') || '—'; document.getElementById('hero-kcal').textContent = `${formData.get('cal_max') || '—'} kcal`; document.getElementById('hero-status').textContent = data?.totals?.status || 'Completato'; document.getElementById('hero-protein-range').textContent = data?.ranges?.protein || '—'; document.getElementById('hero-fat-range').textContent = data?.ranges?.fat || '—'; document.getElementById('hero-carb-range').textContent = data?.ranges?.carbs || '—'; }
+function updateKpis(data){ const t = data.totals || {}; document.getElementById('kpi-proteins').textContent = format(t.proteins || 0,1); document.getElementById('kpi-fats').textContent = format(t.fats || 0,1); document.getElementById('kpi-carbs').textContent = format(t.carbs || 0,1); document.getElementById('kpi-calories').textContent = format(t.calories || 0,1); document.getElementById('kpi-protein-note').textContent = data.ranges?.protein || '—'; document.getElementById('kpi-fat-note').textContent = data.ranges?.fat || '—'; document.getElementById('kpi-carb-note').textContent = data.ranges?.carbs || '—'; document.getElementById('kpi-calorie-note').textContent = data.ranges?.calories || '—'; }
+function updateOverview(formData, data){ document.getElementById('overview-name').textContent = formData.get('name') || 'User'; document.getElementById('overview-day').textContent = formData.get('day') || '—'; document.getElementById('overview-message').textContent = data.message || 'Completato'; document.getElementById('overview-excel').textContent = data.excel_path ? 'Sì' : 'No'; setBadge(document.getElementById('overview-status-badge'), true, 'Attenzione', data.totals?.status || 'Ok'); }
+function updateEngine(data){ const t = data.totals || {}; const proteinRange = data.ranges?.protein || ''; const fatRange = data.ranges?.fat || ''; const carbRange = data.ranges?.carbs || ''; const calRange = data.ranges?.calories || ''; document.getElementById('engine-status').textContent = t.status || 'Completato'; document.getElementById('engine-protein').textContent = `${format(t.proteins || 0,1)} g vs ${proteinRange || '—'}`; document.getElementById('engine-fat').textContent = `${format(t.fats || 0,1)} g vs ${fatRange || '—'}`; document.getElementById('engine-carb').textContent = `${format(t.carbs || 0,1)} g vs ${carbRange || '—'}`; document.getElementById('engine-calorie').textContent = `${format(t.calories || 0,1)} kcal vs ${calRange || '—'}`; const proteinOk = (() => { const r = parseRange(proteinRange); return r ? t.proteins >= r.min && t.proteins <= r.max : true; })(); const fatOk = (() => { const r = parseRange(fatRange); return r ? t.fats >= r.min && t.fats <= r.max : true; })(); const carbOk = (() => { const r = parseRange(carbRange); return r ? t.carbs >= r.min && t.carbs <= r.max : true; })(); const calOk = (() => { const r = parseRange(calRange); return r ? t.calories >= r.min && t.calories <= r.max : true; })(); const okCount = [proteinOk, fatOk, carbOk, calOk].filter(Boolean).length; const badCount = 4 - okCount; const violatedRows = (data.data || []).filter(r => r.Violed === true || r.Violed === 'True' || r.Violed === 1).length; document.getElementById('constraint-ok').textContent = okCount; document.getElementById('constraint-bad').textContent = badCount; document.getElementById('violated-count').textContent = violatedRows; const solverBadge = document.getElementById('solver-badge'); solverBadge.className = 'badge ' + (badCount === 0 ? 'good' : 'warn'); solverBadge.textContent = t.status || 'Completato'; document.getElementById('macro-protein').textContent = `${format(compliance(t.proteins || 0, proteinRange),0)}%`; document.getElementById('macro-fat').textContent = `${format(compliance(t.fats || 0, fatRange),0)}%`; document.getElementById('macro-carb').textContent = `${format(compliance(t.carbs || 0, carbRange),0)}%`; document.getElementById('macro-calorie').textContent = `${format(compliance(t.calories || 0, calRange),0)}%`; }
+function updateRanges(data){ const ranges = data.ranges || {}; document.getElementById('range-list').innerHTML = `<div class="range-item"><span class="status-key">Proteine</span><strong>${ranges.protein || '—'}</strong></div><div class="range-item"><span class="status-key">Grassi</span><strong>${ranges.fat || '—'}</strong></div><div class="range-item"><span class="status-key">Carboidrati</span><strong>${ranges.carbs || '—'}</strong></div><div class="range-item"><span class="status-key">Calorie</span><strong>${ranges.calories || '—'}</strong></div>`; }
+function renderMeals(rows){ const body = document.getElementById('meal-table-body'); if(!rows.length){ body.innerHTML = '<tr><td colspan="7"><div class="empty-state">Nessun alimento da mostrare.</div></td></tr>'; return; } body.innerHTML = rows.map(row => { const alimento = row.Alimento ?? row.alimento ?? 'Alimento'; const qty = row.Quantita_g ?? row.Quantita ?? row.quantita_g ?? '—'; const protein = row.Proteine_g ?? row.proteine_g ?? '—'; const fat = row.Grassi_g ?? row.grassi_g ?? '—'; const carb = row.Carboidrati_g ?? row.carboidrati_g ?? '—'; const cal = row.Calorie ?? row.calorie ?? '—'; const violed = row.Violed === true || row.Violed === 'True' || row.Violed === 1; const badge = `<span class="badge ${violed ? 'bad' : 'good'}">${violed ? 'Fuori range' : 'Ok'}</span>`; return `<tr><td><div class="meal-name"><span class="meal-title">${alimento}</span><span class="meal-note">Elemento del piano</span></div></td><td class="mono">${qty}</td><td class="mono">${protein}</td><td class="mono">${fat}</td><td class="mono">${carb}</td><td class="mono">${cal}</td><td>${badge}</td></tr>`; }).join(''); }
+function escapeHtml(text){ return String(text).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;'); }
+function renderExcelPreview(excelData){ const preview = document.getElementById('excel-preview'); const sheets = Object.entries(excelData || {}); if(!sheets.length){ preview.textContent = 'Nessuna preview disponibile.'; return; } preview.innerHTML = sheets.map(([sheet, rows]) => { const sample = Array.isArray(rows) ? rows.slice(0,5) : []; return `<div style="margin-bottom:18px;"><div style="font-weight:800;margin-bottom:8px;">${sheet}</div><pre style="margin:0;white-space:pre-wrap;color:var(--text-muted);font-size:12px;">${escapeHtml(JSON.stringify(sample, null, 2))}</pre></div>`; }).join(''); }
+function applyResponse(formData, data){ state.response = data; state.filteredRows = data.data || []; updateHero(formData, data); updateKpis(data); updateOverview(formData, data); updateEngine(data); updateRanges(data); renderMeals(state.filteredRows); renderExcelPreview(data.excel_data || {}); document.getElementById('excel-chip').textContent = data.excel_path ? 'File pronto' : 'No file'; document.getElementById('system-status').textContent = data.totals?.status || 'Completato'; }
+form.addEventListener('submit', async (e) => { e.preventDefault(); const formData = new FormData(form); document.getElementById('system-status').textContent = 'Elaborazione in corso'; document.getElementById('overview-message').textContent = 'Sto calcolando il piano dietetico...'; try { const res = await fetch('/process_diet', { method:'POST', body:formData }); const data = await res.json(); if(!res.ok || data.error) throw new Error(data.error || 'Errore sconosciuto'); applyResponse(formData, data); } catch(err) { document.getElementById('system-status').textContent = 'Errore'; document.getElementById('overview-message').textContent = err.message; document.getElementById('meal-table-body').innerHTML = `<tr><td colspan="7"><div class="empty-state">${escapeHtml(err.message)}</div></td></tr>`; } });
+mealSearch.addEventListener('input', ()=>{ if(!state.response) return; const q = mealSearch.value.trim().toLowerCase(); const rows = (state.response.data || []).filter(row => JSON.stringify(row).toLowerCase().includes(q)); state.filteredRows = rows; renderMeals(rows); });
+function buildMealColumns(rows){
+  const preferred = ['Alimento','Quantita_g','Quantita','Proteine_g','Grassi_g','Carboidrati_g','Calorie','Violed'];
+  const all = new Set();
+  rows.forEach(r => Object.keys(r || {}).forEach(k => all.add(k)));
+  const ordered = preferred.filter(k => all.has(k)).concat([...all].filter(k => !preferred.includes(k)));
+  return ordered.length ? ordered : ['Alimento','Quantita_g','Proteine_g','Grassi_g','Carboidrati_g','Calorie','Violed'];
+}
+function niceColumnName(key){
+  return String(key)
+    .replace(/_/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\w/g, c => c.toUpperCase());
+}
+function updateMealTableHeader(columns){
+  const head = document.getElementById('meal-table-head');
+  const html = columns.map(col => `<th>${niceColumnName(col)}</th>`).join('') + '<th>Stato</th>';
+  head.innerHTML = html;
+}
+function formatCellValue(value){
+  if (value === null || value === undefined || value === '') return '—';
+  if (typeof value === 'number') return Number.isInteger(value) ? String(value) : format(value, 1);
+  return String(value);
+}
+function inferViolation(row){
+  const direct = row.Violed ?? row.violed ?? row.violated ?? row.Violated;
+  return direct === true || direct === 'True' || direct === 1 || direct === '1';
+}
+function renderMeals(rows){
+  const body = document.getElementById('meal-table-body');
+  if(!rows.length){
+    updateMealTableHeader(['Alimento','Quantita_g','Proteine_g','Grassi_g','Carboidrati_g','Calorie']);
+    body.innerHTML = '<tr><td colspan="7"><div class="empty-state">Nessun alimento da mostrare.</div></td></tr>';
+    return;
+  }
+  const columns = buildMealColumns(rows).filter(col => !['Violed','violed','violated','Violated'].includes(col));
+  updateMealTableHeader(columns);
+  body.innerHTML = rows.map(row => {
+    const violated = inferViolation(row);
+    const tds = columns.map((col, idx) => {
+      const value = formatCellValue(row[col]);
+      if (idx === 0) {
+        return `<td><div class="meal-name"><span class="meal-title">${escapeHtml(value)}</span><span class="meal-note">${escapeHtml(col)}</span></div></td>`;
+      }
+      return `<td class="mono">${escapeHtml(value)}</td>`;
+    }).join('');
+    return `<tr>${tds}<td><span class="meal-status-badge ${violated ? 'bad' : 'ok'}">${violated ? 'Fuori range' : 'Ok'}</span></td></tr>`;
+  }).join('');
+}
+function bindUploadCard(input, nameTargetId, cardId){
+  const card = document.getElementById(cardId);
+  const nameTarget = document.getElementById(nameTargetId);
+  const updateName = () => {
+    nameTarget.textContent = input.files && input.files[0] ? input.files[0].name : 'Nessun file selezionato';
+  };
+  input.addEventListener('change', updateName);
+  ['dragenter','dragover'].forEach(evt => card.addEventListener(evt, e => { e.preventDefault(); card.classList.add('dragover'); }));
+  ['dragleave','dragend','drop'].forEach(evt => card.addEventListener(evt, e => { e.preventDefault(); card.classList.remove('dragover'); }));
+  card.addEventListener('drop', e => {
+    const files = e.dataTransfer.files;
+    if (!files || !files.length) return;
+    const dt = new DataTransfer();
+    dt.items.add(files[0]);
+    input.files = dt.files;
+    updateName();
+  });
+}
+bindUploadCard(foodDbInput, 'food_db_name', 'food-db-card');
+bindUploadCard(dietCalculatorInput, 'diet_calculator_name', 'diet-calculator-card');
+downloadBtns.forEach(btn => btn.addEventListener('click', ()=>{ window.location.href = '/download_excel'; }));
+</script>
+</body>
+</html>
